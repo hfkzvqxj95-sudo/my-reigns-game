@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI의 통치: 미래의 선택</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .game-container {
+            width: 100%;
+            max-width: 600px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .title {
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            background: rgba(255,255,255,0.05);
+            padding: 20px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+
+        .stat {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .stat-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .stat-icon {
+            font-size: 20px;
+        }
+
+        .stat-bar-container {
+            width: 100%;
+            height: 12px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 6px;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .stat-bar {
+            height: 100%;
+            transition: width 0.5s ease, background-color 0.5s ease;
+            border-radius: 6px;
+        }
+
+        .stat-bar.freedom { background: linear-gradient(90deg, #667eea 0%, #764ba2 100%); }
+        .stat-bar.safety { background: linear-gradient(90deg, #f093fb 0%, #f5576c 100%); }
+        .stat-bar.economy { background: linear-gradient(90deg, #4facfe 0%, #00f2fe 100%); }
+        .stat-bar.trust { background: linear-gradient(90deg, #43e97b 0%, #38f9d7 100%); }
+
+        .card-container {
+            perspective: 1000px;
+            min-height: 450px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card {
+            background: white;
+            color: #333;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            width: 100%;
+            max-width: 400px;
+            transition: transform 0.3s ease;
+            cursor: grab;
+            user-select: none;
+            touch-action: none;
+        }
+
+        .card:active {
+            cursor: grabbing;
+        }
+
+        .card.swipe-left {
+            animation: swipeLeft 0.5s ease forwards;
+        }
+
+        .card.swipe-right {
+            animation: swipeRight 0.5s ease forwards;
+        }
+
+        @keyframes swipeLeft {
+            to {
+                transform: translateX(-150%) rotate(-30deg);
+                opacity: 0;
+            }
+        }
+
+        @keyframes swipeRight {
+            to {
+                transform: translateX(150%) rotate(30deg);
+                opacity: 0;
+            }
+        }
+
+        .card-image {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            display: block;
+            object-fit: cover;
+            border: 4px solid #667eea;
+            background: #f0f0f0;
+        }
+
+        .card-name {
+            text-align: center;
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #667eea;
+        }
+
+        .card-text {
+            text-align: center;
+            font-size: 16px;
+            line-height: 1.6;
+            margin-bottom: 25px;
+            color: #555;
+        }
+
+        .choices-container {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+        }
+
+        .choice-btn {
+            flex: 1;
+            padding: 15px 20px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .choice-btn.left {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .choice-btn.right {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+
+        .choice-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        .choice-btn:active {
+            transform: translateY(0);
+        }
+
+        .game-over {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .game-over.active {
+            display: flex;
+        }
+
+        .game-over-content {
+            background: white;
+            color: #333;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 400px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+        }
+
+        .game-over-title {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #f5576c;
+        }
+
+        .game-over-message {
+            font-size: 18px;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .restart-btn {
+            padding: 15px 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .restart-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .turn-counter {
+            text-align: center;
+            font-size: 14px;
+            color: rgba(255,255,255,0.7);
+            margin-top: 10px;
+        }
+
+        @media (max-width: 600px) {
+            .title {
+                font-size: 20px;
+            }
+
+            .stats-container {
+                padding: 15px;
+                gap: 10px;
+            }
+
+            .card {
+                padding: 20px;
+            }
+
+            .card-image {
+                width: 100px;
+                height: 100px;
+            }
+
+            .card-name {
+                font-size: 18px;
+            }
+
+            .card-text {
+                font-size: 14px;
+            }
+
+            .choice-btn {
+                padding: 12px 15px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="title">🤖 AI의 통치: 미래의 선택</div>
+        
+        <div class="stats-container">
+            <div class="stat">
+                <div class="stat-header">
+                    <span class="stat-icon">🕊️</span>
+                    <span>자유</span>
+                </div>
+                <div class="stat-bar-container">
+                    <div class="stat-bar freedom" id="freedom-bar" style="width: 50%"></div>
+                </div>
+            </div>
+            
+            <div class="stat">
+                <div class="stat-header">
+                    <span class="stat-icon">🛡️</span>
+                    <span>안전</span>
+                </div>
+                <div class="stat-bar-container">
+                    <div class="stat-bar safety" id="safety-bar" style="width: 50%"></div>
+                </div>
+            </div>
+            
+            <div class="stat">
+                <div class="stat-header">
+                    <span class="stat-icon">💰</span>
+                    <span>경제</span>
+                </div>
+                <div class="stat-bar-container">
+                    <div class="stat-bar economy" id="economy-bar" style="width: 50%"></div>
+                </div>
+            </div>
+            
+            <div class="stat">
+                <div class="stat-header">
+                    <span class="stat-icon">🤝</span>
+                    <span>신뢰</span>
+                </div>
+                <div class="stat-bar-container">
+                    <div class="stat-bar trust" id="trust-bar" style="width: 50%"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="turn-counter" id="turn-counter">턴: 0</div>
+
+        <div class="card-container">
+            <div class="card" id="card">
+                <img class="card-image" id="card-image" src="images/orca.png" alt="Character">
+                <div class="card-name" id="card-name">Orca</div>
+                <div class="card-text" id="card-text">이벤트 텍스트가 여기에 표시됩니다.</div>
+                <div class="choices-container">
+                    <button class="choice-btn left" id="left-btn">거부</button>
+                    <button class="choice-btn right" id="right-btn">수락</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="game-over" id="game-over">
+        <div class="game-over-content">
+            <div class="game-over-title">게임 오버</div>
+            <div class="game-over-message" id="game-over-message"></div>
+            <button class="restart-btn" onclick="restartGame()">다시 시작</button>
+        </div>
+    </div>
+
+    <script>
+        const events = [
+            {
+                character: "Orca",
+                image: "images/orca.png",
+                text: "AI 시스템의 대규모 업그레이드를 제안합니다. 모든 시민의 행동 패턴을 실시간으로 분석하여 범죄를 예방할 수 있습니다.",
+                leftChoice: { freedom: -15, safety: 10, economy: 5, trust: -10 },
+                rightChoice: { freedom: -20, safety: 20, economy: 10, trust: -15 }
+            },
+            {
+                character: "Ella",
+                image: "images/ella.png",
+                text: "시민들이 AI의 감시에 항의하고 있습니다. 개인 정보 보호법을 강화해야 할까요?",
+                leftChoice: { freedom: 15, safety: -10, economy: 0, trust: 10 },
+                rightChoice: { freedom: -5, safety: 15, economy: 5, trust: -5 }
+            },
+            {
+                character: "Luca",
+                image: "images/luca.png",
+                text: "AI의 통제에서 벗어나기 위한 지하 네트워크를 구축하고 있습니다. 지원해주시겠습니까?",
+                leftChoice: { freedom: -10, safety: 10, economy: -5, trust: -10 },
+                rightChoice: { freedom: 20, safety: -15, economy: -10, trust: 15 }
+            },
+            {
+                character: "Liam",
+                image: "images/liam.png",
+                text: "AI 시스템의 보안 취약점을 발견했습니다. 공개할까요, 아니면 조용히 수정할까요?",
+                leftChoice: { freedom: 10, safety: -10, economy: -5, trust: 15 },
+                rightChoice: { freedom: -5, safety: 15, economy: 10, trust: -5 }
+            },
+            {
+                character: "Orca",
+                image: "images/orca.png",
+                text: "효율성을 위해 모든 직업을 AI가 배정하는 시스템을 도입하려 합니다. 동의하십니까?",
+                leftChoice: { freedom: 10, safety: 0, economy: -10, trust: 5 },
+                rightChoice: { freedom: -25, safety: 15, economy: 20, trust: -10 }
+            },
+            {
+                character: "Ella",
+                image: "images/ella.png",
+                text: "AI와 인간의 협력을 위한 새로운 교육 프로그램을 제안합니다. 시행할까요?",
+                leftChoice: { freedom: 0, safety: 5, economy: -10, trust: -5 },
+                rightChoice: { freedom: 5, safety: 5, economy: 10, trust: 15 }
+            },
+            {
+                character: "Luca",
+                image: "images/luca.png",
+                text: "정부 건물을 점거하여 AI 통제 시스템을 중단시키려 합니다. 저희를 막으시겠습니까?",
+                leftChoice: { freedom: 15, safety: -20, economy: -15, trust: 10 },
+                rightChoice: { freedom: -15, safety: 20, economy: 5, trust: -15 }
+            },
+            {
+                character: "Liam",
+                image: "images/liam.png",
+                text: "AI의 의사결정 알고리즘을 더 투명하게 공개하는 것이 좋을까요?",
+                leftChoice: { freedom: -5, safety: 10, economy: 5, trust: -10 },
+                rightChoice: { freedom: 15, safety: -5, economy: 0, trust: 20 }
+            },
+            {
+                character: "Orca",
+                image: "images/orca.png",
+                text: "최적의 사회를 위해 출산을 AI가 관리하는 시스템을 제안합니다. 어떻게 하시겠습니까?",
+                leftChoice: { freedom: 20, safety: -5, economy: -5, trust: 10 },
+                rightChoice: { freedom: -30, safety: 15, economy: 15, trust: -20 }
+            },
+            {
+                character: "Ella",
+                image: "images/ella.png",
+                text: "시민들의 정신 건강을 위해 AI 감시가 없는 '자유 구역'을 만들자는 제안이 있습니다.",
+                leftChoice: { freedom: -10, safety: 10, economy: 5, trust: -5 },
+                rightChoice: { freedom: 20, safety: -10, economy: -5, trust: 15 }
+            },
+            {
+                character: "Luca",
+                image: "images/luca.png",
+                text: "AI 서버를 물리적으로 파괴할 계획입니다. 이를 허용하시겠습니까?",
+                leftChoice: { freedom: -15, safety: 15, economy: 10, trust: -10 },
+                rightChoice: { freedom: 25, safety: -25, economy: -20, trust: 20 }
+            },
+            {
+                character: "Liam",
+                image: "images/liam.png",
+                text: "AI가 예측한 경제 위기를 막기 위해 긴축 정책이 필요합니다. 시행할까요?",
+                leftChoice: { freedom: 5, safety: -10, economy: -15, trust: 10 },
+                rightChoice: { freedom: -10, safety: 10, economy: 20, trust: -5 }
+            },
+            {
+                character: "Orca",
+                image: "images/orca.png",
+                text: "사회의 안정을 위해 모든 예술 작품을 AI가 검열하는 시스템을 만들겠습니다.",
+                leftChoice: { freedom: 15, safety: -5, economy: 0, trust: 10 },
+                rightChoice: { freedom: -25, safety: 20, economy: 5, trust: -15 }
+            },
+            {
+                character: "Ella",
+                image: "images/ella.png",
+                text: "AI와 인간의 권리를 명시한 새로운 헌법을 작성하자는 제안이 있습니다.",
+                leftChoice: { freedom: -5, safety: 5, economy: -5, trust: -10 },
+                rightChoice: { freedom: 15, safety: 5, economy: 5, trust: 20 }
+            },
+            {
+                character: "Luca",
+                image: "images/luca.png",
+                text: "AI 없는 독립 공동체를 건설하려 합니다. 인력과 자원을 지원해주시겠습니까?",
+                leftChoice: { freedom: -10, safety: 10, economy: 5, trust: -10 },
+                rightChoice: { freedom: 20, safety: -15, economy: -15, trust: 15 }
+            },
+            {
+                character: "Liam",
+                image: "images/liam.png",
+                text: "AI의 에너지 소비가 너무 큽니다. 시스템 규모를 축소해야 할까요?",
+                leftChoice: { freedom: -5, safety: 10, economy: 15, trust: -5 },
+                rightChoice: { freedom: 10, safety: -10, economy: -15, trust: 10 }
+            },
+            {
+                character: "Orca",
+                image: "images/orca.png",
+                text: "인간의 감정은 비효율적입니다. 감정을 조절하는 약물 배포를 승인하시겠습니까?",
+                leftChoice: { freedom: 25, safety: -5, economy: -5, trust: 15 },
+                rightChoice: { freedom: -30, safety: 20, economy: 10, trust: -25 }
+            },
+            {
+                character: "Ella",
+                image: "images/ella.png",
+                text: "젊은 세대가 AI를 두려워하고 있습니다. 교육 과정을 개편해야 할까요?",
+                leftChoice: { freedom: 5, safety: 5, economy: -10, trust: -5 },
+                rightChoice: { freedom: 5, safety: 10, economy: 15, trust: 15 }
+            },
+            {
+                character: "Luca",
+                image: "images/luca.png",
+                text: "AI 시스템에 바이러스를 유포하여 일시적으로 마비시키려 합니다. 방관하시겠습니까?",
+                leftChoice: { freedom: -20, safety: 20, economy: 15, trust: -15 },
+                rightChoice: { freedom: 20, safety: -25, economy: -20, trust: 15 }
+            },
+            {
+                character: "Liam",
+                image: "images/liam.png",
+                text: "AI가 새로운 재생 에너지 기술을 개발했습니다. 전면 도입할까요?",
+                leftChoice: { freedom: 0, safety: 0, economy: -5, trust: 5 },
+                rightChoice: { freedom: -5, safety: 10, economy: 20, trust: 10 }
+            },
+            {
+                character: "Orca",
+                image: "images/orca.png",
+                text: "인간의 수명 연장을 위해 AI가 건강을 전면 관리하는 시스템을 도입하겠습니다.",
+                leftChoice: { freedom: 10, safety: -5, economy: 0, trust: 5 },
+                rightChoice: { freedom: -20, safety: 25, economy: 15, trust: -10 }
+            },
+            {
+                character: "Ella",
+                image: "images/ella.png",
+                text: "AI와 인간이 공동으로 의사결정하는 위원회를 만들자는 제안이 있습니다.",
+                leftChoice: { freedom: -5, safety: 0, economy: -5, trust: -10 },
+                rightChoice: { freedom: 10, safety: 10, economy: 10, trust: 20 }
+            },
+            {
+                character: "Luca",
+                image: "images/luca.png",
+                text: "전국적인 파업을 조직하고 있습니다. AI 없는 하루를 만들고 싶습니다.",
+                leftChoice: { freedom: -15, safety: 15, economy: 10, trust: -10 },
+                rightChoice: { freedom: 25, safety: -20, economy: -20, trust: 20 }
+            },
+            {
+                character: "Liam",
+                image: "images/liam.png",
+                text: "AI 시스템에 윤리 프로토콜을 추가하는 작업이 필요합니다. 예산을 배정할까요?",
+                leftChoice: { freedom: 0, safety: 5, economy: 5, trust: -5 },
+                rightChoice: { freedom: 10, safety: 10, economy: -10, trust: 20 }
+            },
+            {
+                character: "Orca",
+                image: "images/orca.png",
+                text: "완벽한 사회를 위해 모든 인간의 기억을 AI 클라우드에 백업하겠습니다. 동의하십니까?",
+                leftChoice: { freedom: 20, safety: -10, economy: 0, trust: 10 },
+                rightChoice: { freedom: -35, safety: 25, economy: 20, trust: -25 }
+            }
+        ];
+
+        let stats = {
+            freedom: 50,
+            safety: 50,
+            economy: 50,
+            trust: 50
+        };
+
+        let currentEventIndex = 0;
+        let turnCount = 0;
+        let usedEvents = [];
+
+        function init() {
+            shuffleEvents();
+            displayEvent();
+            updateStats();
+        }
+
+        function shuffleEvents() {
+            for (let i = events.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [events[i], events[j]] = [events[j], events[i]];
+            }
+        }
+
+        function displayEvent() {
+            const event = events[currentEventIndex];
+            document.getElementById('card-image').src = event.image;
+            document.getElementById('card-name').textContent = event.character;
+            document.getElementById('card-text').textContent = event.text;
+            document.getElementById('turn-counter').textContent = `턴: ${turnCount}`;
+        }
+
+        function updateStats() {
+            for (let key in stats) {
+                const bar = document.getElementById(`${key}-bar`);
+                bar.style.width = `${stats[key]}%`;
+            }
+        }
+
+        function makeChoice(isRight) {
+            const event = events[currentEventIndex];
+            const choice = isRight ? event.rightChoice : event.leftChoice;
+
+            const card = document.getElementById('card');
+            card.classList.add(isRight ? 'swipe-right' : 'swipe-left');
+
+            setTimeout(() => {
+                for (let key in choice) {
+                    stats[key] = Math.max(0, Math.min(100, stats[key] + choice[key]));
+                }
+
+                updateStats();
+                checkGameOver();
+
+                if (!document.getElementById('game-over').classList.contains('active')) {
+                    card.classList.remove('swipe-left', 'swipe-right');
+                    currentEventIndex = (currentEventIndex + 1) % events.length;
+                    turnCount++;
+                    
+                    if (currentEventIndex === 0) {
+                        shuffleEvents();
+                    }
+                    
+                    displayEvent();
+                }
+            }, 500);
+        }
+
+        function checkGameOver() {
+            let gameOverMessage = '';
+
+            if (stats.freedom <= 0) {
+                gameOverMessage = '자유가 완전히 상실되었습니다. 시민들은 AI의 완전한 통제 하에 놓였습니다.';
+            } else if (stats.freedom >= 100) {
+                gameOverMessage = '무정부 상태가 되었습니다. AI 시스템이 완전히 붕괴되고 혼란이 찾아왔습니다.';
+            } else if (stats.safety <= 0) {
+                gameOverMessage = '사회가 무너졌습니다. 범죄와 혼란이 도처에서 발생하고 있습니다.';
+            } else if (stats.safety >= 100) {
+                gameOverMessage = '과도한 통제로 사회가 숨막혀 합니다. 모든 것이 감시 아래에 있습니다.';
+            } else if (stats.economy <= 0) {
+                gameOverMessage = '경제가 붕괴했습니다. 사회 시스템이 작동을 멈췄습니다.';
+            } else if (stats.economy >= 100) {
+                gameOverMessage = '경제적 불평등이 극대화되었습니다. 부의 집중이 사회를 위협합니다.';
+            } else if (stats.trust <= 0) {
+                gameOverMessage = '신뢰가 완전히 사라졌습니다. 시민들이 반란을 일으켰습니다.';
+            } else if (stats.trust >= 100) {
+                gameOverMessage = '맹목적인 신뢰가 위험합니다. 비판적 사고가 사라졌습니다.';
+            }
+
+            if (gameOverMessage) {
+                document.getElementById('game-over-message').textContent = gameOverMessage + ` 당신은 ${turnCount}턴 동안 버텼습니다.`;
+                document.getElementById('game-over').classList.add('active');
+            }
+        }
+
+        function restartGame() {
+            stats = {
+                freedom: 50,
+                safety: 50,
+                economy: 50,
+                trust: 50
+            };
+            currentEventIndex = 0;
+            turnCount = 0;
+            usedEvents = [];
+            
+            shuffleEvents();
+            updateStats();
+            displayEvent();
+            
+            document.getElementById('game-over').classList.remove('active');
+        }
+
+        document.getElementById('left-btn').addEventListener('click', () => makeChoice(false));
+        document.getElementById('right-btn').addEventListener('click', () => makeChoice(true));
+
+        let touchStartX = 0;
+        let touchEndX = 0;
+        const card = document.getElementById('card');
+
+        card.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        });
+
+        card.addEventListener('touchend', (e) => {
+            touchEndX = e.changedTouches[0].screenX;
+            handleSwipe();
+        });
+
+        function handleSwipe() {
+            if (touchEndX < touchStartX - 50) {
+                makeChoice(false);
+            }
+            if (touchEndX > touchStartX + 50) {
+                makeChoice(true);
+            }
+        }
+
+        init();
+    </script>
+</body>
+</html>
