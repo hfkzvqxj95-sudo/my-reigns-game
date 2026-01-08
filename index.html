@@ -367,7 +367,7 @@
     </div>
 
     <script>
-        const events = [
+       const events = [
             {
                 character: "Orca",
                 image: "images/orca.png",
@@ -542,9 +542,92 @@
                 text: "완벽한 사회를 위해 모든 인간의 기억을 AI 클라우드에 백업하겠습니다. 동의하십니까?",
                 leftChoice: { freedom: 20, safety: -10, economy: 0, trust: 10 },
                 rightChoice: { freedom: -35, safety: 25, economy: 20, trust: -25 }
-            }
-        ];
-
+            },
+            {
+                character: "Orca",
+                image: "images/orca.png",
+                text: "AI가 법원 판결을 내리는 시스템을 도입하려 합니다. 더 공정한 판결이 가능합니다.",
+                leftChoice: { freedom: 10, safety: -5, economy: 5, trust: 5 },
+                rightChoice: { freedom: -15, safety: 15, economy: 10, trust: -10 }
+            },
+            {
+                character: "Ella",
+                image: "images/ella.png",
+                text: "AI 시스템이 차별적 판단을 하고 있다는 보고가 있습니다. 긴급 감사가 필요할까요?",
+                leftChoice: { freedom: -5, safety: 10, economy: 5, trust: -5 },
+                rightChoice: { freedom: 10, safety: -5, economy: -10, trust: 20 }
+            },
+            {
+                character: "Luca",
+                image: "images/luca.png",
+                text: "도시 전체의 전력망을 장악했습니다. AI 시스템을 강제 종료시키겠습니다.",
+                leftChoice: { freedom: -20, safety: 20, economy: 10, trust: -15 },
+                rightChoice: { freedom: 25, safety: -25, economy: -25, trust: 20 }
+            },
+            {
+                character: "Liam",
+                image: "images/liam.png",
+                text: "AI가 인간보다 더 창의적인 발명품을 만들고 있습니다. 특허를 AI에게 줘야 할까요?",
+                leftChoice: { freedom: 5, safety: 0, economy: 10, trust: -5 },
+                rightChoice: { freedom: -10, safety: 5, economy: 15, trust: -10 }
+            },
+            {
+                character: "Orca",
+                image: "images/orca.png",
+                text: "모든 학생의 진로를 AI가 결정하는 시스템을 만들겠습니다. 적성에 완벽히 맞춥니다.",
+                leftChoice: { freedom: 15, safety: 0, economy: -5, trust: 10 },
+                rightChoice: { freedom: -25, safety: 10, economy: 20, trust: -15 }
+            },
+            {
+                character: "Ella",
+                image: "images/ella.png",
+                text: "AI 개발자들이 노동조합을 결성하려 합니다. 인정해야 할까요?",
+                leftChoice: { freedom: -5, safety: 5, economy: 10, trust: -10 },
+                rightChoice: { freedom: 15, safety: -5, economy: -10, trust: 15 }
+            },
+            {
+                character: "Luca",
+                image: "images/luca.png",
+                text: "AI 통제 센터를 점거했습니다. 시민 투표로 AI의 미래를 결정하게 하겠습니다.",
+                leftChoice: { freedom: -15, safety: 15, economy: 5, trust: -10 },
+                rightChoice: { freedom: 25, safety: -20, economy: -15, trust: 25 }
+            },
+            {
+                character: "Liam",
+                image: "images/liam.png",
+                text: "AI가 기후 변화 해결책을 제시했습니다. 하지만 많은 희생이 필요합니다.",
+                leftChoice: { freedom: 5, safety: -10, economy: -15, trust: 5 },
+                rightChoice: { freedom: -15, safety: 20, economy: -20, trust: 10 }
+            },
+            {
+                character: "Orca",
+                image: "images/orca.png",
+                text: "인간의 꿈을 분석하여 범죄 의도를 사전에 탐지하겠습니다. 허가하시겠습니까?",
+                leftChoice: { freedom: 20, safety: -10, economy: 0, trust: 15 },
+                rightChoice: { freedom: -30, safety: 25, economy: 5, trust: -20 }
+            },
+            {
+                character: "Ella",
+                image: "images/ella.png",
+                text: "AI 윤리위원회에 일반 시민 대표를 포함시키자는 제안이 있습니다.",
+                leftChoice: { freedom: -5, safety: 5, economy: -5, trust: -5 },
+                rightChoice: { freedom: 15, safety: 5, economy: 0, trust: 20 }
+            },
+            {
+                character: "Luca",
+                image: "images/luca.png",
+                text: "AI 없이 살아가는 방법을 가르치는 학교를 열고 싶습니다. 지원하시겠습니까?",
+                leftChoice: { freedom: -10, safety: 10, economy: 5, trust: -10 },
+                rightChoice: { freedom: 20, safety: -10, economy: -10, trust: 15 }
+            },
+            {
+                character: "Liam",
+                image: "images/liam.png",
+                text: "AI가 인간의 뇌와 직접 연결되는 인터페이스를 개발했습니다. 상용화할까요?",
+                leftChoice: { freedom: 10, safety: -10, economy: -5, trust: 10 },
+                rightChoice: { freedom: -20, safety: 15, economy: 25, trust: -15 }
+            },
+     	 ];
         let stats = {
             freedom: 50,
             safety: 50,
